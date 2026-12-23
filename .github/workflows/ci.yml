@@ -6,6 +6,8 @@ on:
 
 permissions:
   contents: read
+  # Required for setup-go/setup-bun and vitest shard jobs to save caches.
+  actions: write
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -67,10 +69,14 @@ jobs:
         run: make test
 
   frontend:
-    name: Frontend typecheck and test
+    name: Frontend typecheck and test (${{ matrix.shard }}/${{ strategy.job-total }})
     if: github.event.action != 'closed' || github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     defaults:
       run:
         working-directory: web
@@ -93,5 +99,5 @@ jobs:
       - name: Typecheck
         run: bun run typecheck
 
-      - name: Test
-        run: bun run test
+      - name: Test (shard ${{ matrix.shard }}/2)
+        run: bun run test -- --shard=${{ matrix.shard }}/2

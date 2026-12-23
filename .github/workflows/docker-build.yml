@@ -33,6 +33,8 @@ jobs:
       packages: write
       contents: read
       id-token: write
+      # Required for buildx cache-to: type=gha to save the layer cache.
+      actions: write
 
     steps:
       - name: Check out

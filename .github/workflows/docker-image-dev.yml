@@ -70,6 +70,8 @@ jobs:
     permissions:
       contents: read
       packages: write
+      # Required for buildx cache-to: type=gha to save the layer cache.
+      actions: write
 
     steps:
       - name: Check out
